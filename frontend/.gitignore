@@ -1,8 +1,6 @@
-venv
-.env
-frontend/node_modules
-frontend/.env.local
-_pycache__
-chroma_data
-sql
-.env.example
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/

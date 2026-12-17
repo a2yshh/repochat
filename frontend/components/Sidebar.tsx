@@ -3,7 +3,7 @@
 import { MessageSquare, Plus, Github, ArrowLeft } from "lucide-react";
 
 interface SidebarProps {
-  conversations: any[];
+  conversations: { conversation_id: string; title: string; message_count: string }[];
   currentConversationId: string | null;
   onSelectConversation: (id: string) => void;
   onNewChat: () => void;

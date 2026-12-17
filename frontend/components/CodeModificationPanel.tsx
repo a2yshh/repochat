@@ -5,7 +5,7 @@ import { useState } from "react";
 import axios from "axios";
 import { Download, FileCode, AlertCircle, CheckCircle } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { API_URL } from "@/lib/api";
 
 interface Diff {
   file: string;
@@ -18,7 +18,7 @@ interface ModificationResult {
   summary: string;
   files_changed: string[];
   diffs: Diff[];
-  intent_analysis: any;
+  intent_analysis: { description: string };
 }
 
 interface CodeModificationPanelProps {
@@ -45,8 +45,8 @@ export default function CodeModificationPanel({ sessionId }: CodeModificationPan
       });
 
       setResult(res.data);
-    } catch (err: any) {
-      setError(err.response?.data?.detail || "Modification failed");
+    } catch (err) {
+      setError((axios.isAxiosError(err) && err.response?.data?.detail) || "Modification failed");
     } finally {
       setIsProcessing(false);
     }

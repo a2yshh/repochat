@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import axios from "axios";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+import { API_URL } from "@/lib/api";
 
 interface User {
   id: string;
@@ -61,8 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       setUser(userData);
       setIsAuthenticated(true);
-    } catch (error: any) {
-      throw new Error(error.response?.data?.detail || "Sign in failed");
+    } catch (error) {
+      throw new Error((axios.isAxiosError(error) && error.response?.data?.detail) || "Sign in failed");
     }
   };
 
@@ -80,8 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       setUser(userData);
       setIsAuthenticated(true);
-    } catch (error: any) {
-      throw new Error(error.response?.data?.detail || "Sign up failed");
+    } catch (error) {
+      throw new Error((axios.isAxiosError(error) && error.response?.data?.detail) || "Sign up failed");
     }
   };
 

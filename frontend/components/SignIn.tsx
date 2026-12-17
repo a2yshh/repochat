@@ -29,8 +29,8 @@ export default function SignIn({ onSwitchToSignUp }: SignInProps) {
       }
 
       await signIn(email, password);
-    } catch (err: any) {
-      setError(err.message || "Sign in failed");
+    } catch (err) {
+      setError((err instanceof Error && err.message) || "Sign in failed");
     } finally {
       setIsLoading(false);
     }

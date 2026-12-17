@@ -1,9 +1,26 @@
-venv
-backend/.env
-frontend/node_modules
-frontend/.env.local
-_pycache__
-chroma_data
-sql
-.env.example
-frontend/venv
+# Local configuration, including legacy examples with private values
+.env
+.env.*
+!/.env.sample
+!/backend/.env.sample
+!/frontend/.env.sample
+.vscode/
+.idea/
+.DS_Store
+*.log
+
+# Python and local indexes
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+frontend/ven/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+backend/chroma_data/
+backend/sql/
+
+# JavaScript
+node_modules/
+coverage/

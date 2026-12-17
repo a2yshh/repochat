@@ -38,8 +38,8 @@ export default function SignUp({ onSwitchToSignIn }: SignUpProps) {
 
     try {
       await signUp(email, password);
-    } catch (err: any) {
-      setError(err.message || "Sign up failed");
+    } catch (err) {
+      setError((err instanceof Error && err.message) || "Sign up failed");
     } finally {
       setIsLoading(false);
     }

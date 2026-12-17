@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
 import SignIn from "@/components/SignIn";
@@ -11,7 +11,7 @@ import ChatInterface from "@/components/ChatInterface";
 import LoadingState from "@/components/LoadingState";
 import { LogOut } from "lucide-react";
 
-const API_URL = "http://127.0.0.1:8000";
+import { API_URL } from "@/lib/api";
 
 interface Message {
   role: "user" | "assistant";
@@ -30,7 +30,7 @@ interface Conversation {
 }
 
 export default function Home() {
-  const { isAuthenticated, isLoading: authLoading, signOut, user } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, signOut } = useAuth();
   const [showSignUp, setShowSignUp] = useState(false);
   const [repoUrl, setRepoUrl] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -43,15 +43,7 @@ export default function Home() {
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (sessionId && isReady) {
-      loadConversations();
-      const interval = setInterval(loadConversations, 3000);
-      return () => clearInterval(interval);
-    }
-  }, [sessionId, isReady]);
-
-  const loadConversations = async () => {
+  const loadConversations = useCallback(async () => {
     if (!sessionId) return;
 
     try {
@@ -61,7 +53,15 @@ export default function Home() {
     } catch (err) {
       console.error("❌ Failed to load conversations:", err);
     }
-  };
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (sessionId && isReady) {
+      loadConversations();
+      const interval = setInterval(loadConversations, 3000);
+      return () => clearInterval(interval);
+    }
+  }, [sessionId, isReady, loadConversations]);
 
   const handleProcessRepo = async (url: string) => {
     setRepoUrl(url);
@@ -106,10 +106,10 @@ export default function Home() {
           setError("Polling failed.");
         }
       }, 2000);
-    } catch (error: any) {
+    } catch (error) {
       console.error("❌ Process repo error:", error);
       setIsProcessing(false);
-      setError(error?.response?.data?.detail || "Failed to process repo");
+      setError((axios.isAxiosError(error) && error.response?.data?.detail) || "Failed to process repo");
     }
   };
 
@@ -201,14 +201,14 @@ export default function Home() {
           return updated;
         });
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("❌ CHAT ERROR:", err);
 
       let msg = "Something went wrong.";
 
-      if (err.name === "AbortError") {
+      if (err instanceof Error && err.name === "AbortError") {
         msg = "Request timed out.";
-      } else if (err.message.includes("Failed to fetch")) {
+      } else if (err instanceof Error && err.message.includes("Failed to fetch")) {
         msg = "Backend not reachable (CORS / server down)";
       }
 
